@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Mode - Diplohub</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0a0a0f',
+                        cardbg: '#151520'
+                    }
+                }
+            }
+        }   
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="db-helper.js"></script>
+    <style>
+        body {
+            background: linear-gradient(-45deg, #0a0a0f, #0f0f1a, #1a0f2e, #0f1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            overflow: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 15, 26, 0.5); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, #6366f1, #a855f7); 
+            border-radius: 10px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4f46e5, #9333ea); }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .animate-spin { animation: spin 1s linear infinite; }
+        
+        .glass-card {
+            background: rgba(21, 21, 32, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .btn-hover:hover::before { transform: translateX(100%); }
+        .btn-hover:hover { transform: translateY(-2px); }
+        .btn-hover:active { transform: scale(0.98); }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .animate-fade-up { animation: fadeInUp 0.6s ease-out; }
+        .animate-scale-in { animation: scaleIn 0.5s ease-out; }
+        
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+            border-color: #a855f7;
+        }
+        
+        .option-btn.correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #059669;
+            animation: correctPulse 0.5s ease-out;
+        }
+        
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-color: #dc2626;
+            animation: incorrectShake 0.5s ease-out;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease-out;
+        }
+        
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti 3s ease-out forwards;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <div class="h-screen flex flex-col">
+        
+        <!-- Header - Fixed -->
+        <header class="flex-shrink-0 glass-card p-4 flex justify-between items-center border-b border-gray-700/50 animate-fade-up">
+            <button onclick="goHome()" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl font-bold text-sm transition-all btn-hover shadow-lg shadow-indigo-500/30">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Dashboard</span>
+            </button>
+            
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-purple-600 to-pink-600 p-2 rounded-xl shadow-lg">
+                    <i data-lucide="brain" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-rose-400">Quiz Mode</h1>
+                    <p class="text-xs text-gray-400">Test Your Knowledge</p>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="w-48 bg-gray-700/50 rounded-full h-3 overflow-hidden">
+                <div id="quiz-progress-bar" class="progress-bar h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style="width: 0%"></div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto p-6">
+            
+            <!-- Setup Screen -->
+            <div id="quiz-setup" class="max-w-2xl mx-auto animate-scale-in">
+                <div class="glass-card rounded-3xl p-8 shadow-2xl">
+                    
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                            <i data-lucide="clipboard-list" class="w-10 h-10 text-white"></i>
+                        </div>
+                        <h2 class="text-3xl font-black mb-2 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">Setup Your Quiz</h2>
+                        <p class="text-gray-400">Configure your quiz settings below</p>
+                    </div>
+
+                    <!-- Number of Questions -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
+                            <i data-lucide="hash" class="w-4 h-4 text-purple-400"></i>
+                            Number of Questions
+                        </label>
+                        <div class="grid grid-cols-5 gap-3">
+                            <button onclick="selectQuestions(5)" class="question-count-btn py-3 px-4 bg-gray-800 hover:bg-purple-600 border-2 border-gray-700 hover:border-purple-500 rounded-xl font-bold transition-all" data-count="5">5</button>
+                            <button onclick="selectQuestions(10)" class="question-count-btn py-3 px-4 bg-gray-800 hover:bg-purple-600 border-2 border-gray-700 hover:border-purple-500 rounded-xl font-bold transition-all" data-count="10">10</button>
+                            <button onclick="selectQuestions(20)" class="question-count-btn py-3 px-4 bg-gray-800 hover:bg-purple-600 border-2 border-gray-700 hover:border-purple-500 rounded-xl font-bold transition-all" data-count="20">20</button>
+                            <button onclick="selectQuestions(30)" class="question-count-btn py-3 px-4 bg-gray-800 hover:bg-purple-600 border-2 border-gray-700 hover:border-purple-500 rounded-xl font-bold transition-all" data-count="30">30</button>
+                            <button onclick="selectQuestions(50)" class="question-count-btn py-3 px-4 bg-gray-800 hover:bg-purple-600 border-2 border-gray-700 hover:border-purple-500 rounded-xl font-bold transition-all" data-count="50">50</button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Selected: <span id="selected-count" class="text-purple-400 font-bold">10</span> questions</p>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
+                            <i data-lucide="zap" class="w-4 h-4 text-pink-400"></i>
+                            Difficulty Level
+                        </label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button onclick="selectDifficulty('easy')" class="difficulty-btn py-3 px-4 bg-gray-800 hover:bg-green-600 border-2 border-gray-700 hover:border-green-500 rounded-xl font-bold transition-all flex items-center justify-center gap-2" data-diff="easy">
+                                <i data-lucide="smile" class="w-5 h-5"></i>
+                                Easy
+                            </button>
+                            <button onclick="selectDifficulty('medium')" class="difficulty-btn py-3 px-4 bg-purple-600 border-2 border-purple-500 rounded-xl font-bold transition-all flex items-center justify-center gap-2" data-diff="medium">
+                                <i data-lucide="zap" class="w-5 h-5"></i>
+                                Medium
+                            </button>
+                            <button onclick="selectDifficulty('hard')" class="difficulty-btn py-3 px-4 bg-gray-800 hover:bg-red-600 border-2 border-gray-700 hover:border-red-500 rounded-xl font-bold transition-all flex items-center justify-center gap-2" data-diff="hard">
+                                <i data-lucide="flame" class="w-5 h-5"></i>
+                                Hard
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Selected: <span id="selected-diff" class="text-pink-400 font-bold">Medium</span></p>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button id="start-quiz-btn" onclick="startQuiz()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-lg rounded-xl transition-all btn-hover shadow-lg shadow-purple-500/50 flex items-center justify-center gap-3">
+                        <i data-lucide="play" class="w-6 h-6"></i>
+                        START QUIZ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Active Screen -->
+            <div id="quiz-active" class="hidden max-w-4xl mx-auto animate-scale-in">
+                <div class="glass-card rounded-3xl p-8 shadow-2xl">
+                    
+                    <!-- Question Header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                                <span class="text-white font-black text-lg" id="question-number">1</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-300">Question <span id="current-q">1</span> of <span id="total-q">10</span></h3>
+                                <p class="text-xs text-gray-500">Choose the correct answer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="text-right">
+                            <p class="text-sm text-gray-400">Score</p>
+                            <p class="text-2xl font-black text-purple-400" id="current-score">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="bg-gradient-to-br from-purple-950/50 to-pink-950/50 rounded-2xl p-6 mb-6 border border-purple-900/30">
+                        <div id="quiz-loading" class="flex items-center gap-3 text-purple-400">
+                            <i data-lucide="loader" class="w-5 h-5 animate-spin"></i>
+                            <span class="text-sm">Generating question...</span>
+                        </div>
+                        <p id="question-text" class="hidden text-xl font-medium text-gray-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Options -->
+                    <div id="options-container" class="space-y-3 mb-6">
+                        <!-- Options will be inserted here -->
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3">
+                        <button onclick="skipQuestion()" class="px-6 py-3 glass-card hover:bg-gray-700/50 text-gray-400 font-bold rounded-xl transition-all btn-hover flex items-center gap-2">
+                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                            Skip Question
+                        </button>
+                        <button id="next-question-btn" onclick="nextQuestion()" class="hidden flex-1 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-xl transition-all btn-hover shadow-lg flex items-center justify-center gap-2">
+                            Next Question
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="quiz-results" class="hidden max-w-2xl mx-auto animate-scale-in">
+                <div class="glass-card rounded-3xl p-8 shadow-2xl text-center">
+                    
+                    <div class="w-32 h-32 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+                        <i data-lucide="trophy" class="w-16 h-16 text-white"></i>
+                    </div>
+
+                    <h2 class="text-4xl font-black mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">Quiz Complete!</h2>
+                    
+                    <div class="bg-gradient-to-br from-purple-950/50 to-pink-950/50 rounded-2xl p-8 mb-6 border border-purple-900/30">
+                        <p class="text-gray-400 text-sm mb-2">Your Score</p>
+                        <p class="text-6xl font-black text-white mb-4" id="final-score">0/10</p>
+                        <p class="text-gray-400 text-sm mb-2">Accuracy</p>
+                        <p class="text-3xl font-bold text-purple-400" id="accuracy">0%</p>
+                    </div>
+
+                    <p id="result-message" class="text-lg text-gray-300 mb-6">Great effort! Keep practicing to improve.</p>
+
+                    <div class="flex gap-3">
+                        <button onclick="goHome()" class="flex-1 py-3 px-6 glass-card hover:bg-gray-700/50 text-gray-300 font-bold rounded-xl transition-all btn-hover flex items-center justify-center gap-2">
+                            <i data-lucide="home" class="w-5 h-5"></i>
+                            Dashboard
+                        </button>
+                        <button onclick="retakeQuiz()" class="flex-1 py-3 px-6 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold rounded-xl transition-all btn-hover flex items-center justify-center gap-2">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                            Retake Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+     <script src="quiz.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

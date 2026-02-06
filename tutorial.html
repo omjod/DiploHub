@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial - Diplohub</title>
+    <meta name="robots" content="noindex, nofollow">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#10b981',
+                        darkbg: '#0a0a0f',
+                        cardbg: '#151520'
+                    }
+                }
+            }
+        }   
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, #6366f1, #a855f7); 
+            border-radius: 10px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4f46e5, #9333ea); }
+        
+        body {
+            background: linear-gradient(-45deg, #0a0a0f, #0f0f1a, #1a0f2e, #0f1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .animate-fade-in { animation: fadeInUp 0.6s ease-out; }
+        .animate-scale-in { animation: scaleIn 0.5s ease-out; }
+        
+        .stagger-1 { animation-delay: 0.1s; animation-fill-mode: both; }
+        .stagger-2 { animation-delay: 0.2s; animation-fill-mode: both; }
+        .stagger-3 { animation-delay: 0.3s; animation-fill-mode: both; }
+        .stagger-4 { animation-delay: 0.4s; animation-fill-mode: both; }
+        .stagger-5 { animation-delay: 0.5s; animation-fill-mode: both; }
+        .stagger-6 { animation-delay: 0.6s; animation-fill-mode: both; }
+        .stagger-7 { animation-delay: 0.7s; animation-fill-mode: both; }
+        .stagger-8 { animation-delay: 0.8s; animation-fill-mode: both; }
+        
+        .glass-card {
+            background: rgba(21, 21, 32, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-hover::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .btn-hover:hover::before { transform: translateX(100%); }
+        .btn-hover:hover { transform: translateY(-2px); }
+        .btn-hover:active { transform: scale(0.98); }
+        
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.3);
+        }
+        
+        .feature-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 40px rgba(99, 102, 241, 0.4);
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.5); }
+            50% { border-color: rgba(239, 68, 68, 1); }
+        }
+        
+        .pulse-border {
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-100 font-sans min-h-screen flex flex-col">
+
+    <header class="w-full px-6 py-4 flex justify-between items-center glass-card shadow-2xl sticky top-0 z-50 animate-fade-in">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-600 p-2 rounded-xl shadow-lg animate-float">
+                <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 glow-text">Diplohub Tutorial</h1>
+                <p class="text-xs text-gray-400">Learn how to master your studies</p>
+            </div>
+        </div>
+        
+        <button onclick="goHome()" class="px-4 py-2.5 rounded-xl glass-card hover:bg-gradient-to-r hover:from-indigo-600 hover:to-purple-600 transition-all shadow-lg btn-hover flex items-center gap-2 group">
+            <i data-lucide="home" class="w-5 h-5 text-indigo-400 group-hover:text-white"></i>
+            <span class="text-sm font-bold text-indigo-400 group-hover:text-white">Back to Dashboard</span>
+        </button>
+    </header>
+
+    <main class="flex-grow p-6 max-w-6xl mx-auto w-full">
+        
+        <div class="text-center mb-12 animate-scale-in">
+            <div class="w-24 h-24 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl animate-float">
+                <i data-lucide="book-open" class="w-12 h-12 text-white"></i>
+            </div>
+            <h2 class="text-4xl font-black mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Welcome to Diplohub! 🎓</h2>
+            <p class="text-gray-300 text-lg max-w-2xl mx-auto">Your AI-powered study companion designed to help you master topics deeply and efficiently. Follow this guide to get started!</p>
+        </div>
+
+        <div class="mb-12 animate-fade-in stagger-1">
+            <div class="glass-card p-6 rounded-2xl border-2 border-red-500/50 bg-gradient-to-br from-red-950/50 to-orange-950/50 pulse-border">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 animate-pulse">
+                        <i data-lucide="alert-triangle" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-xl font-black text-red-400 mb-3 flex items-center gap-2">
+                            ⚠️ IMPORTANT: Save Your Sessions Regularly!
+                        </h3>
+                        <div class="space-y-3 text-sm text-gray-200">
+                            <p class="leading-relaxed">
+                                <strong class="text-red-300">Your data is stored locally in your browser</strong> (LocalStorage). This means:
+                            </p>
+                            <ul class="space-y-2 ml-4">
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="x-circle" class="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5"></i>
+                                    <span>Sessions will be <strong class="text-red-300">automatically deleted</strong> if you clear your browser cache/cookies</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="x-circle" class="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5"></i>
+                                    <span>Using <strong class="text-red-300">Incognito/Private mode</strong> will erase all data when you close the browser</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="x-circle" class="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5"></i>
+                                    <span>Switching browsers or devices means you'll <strong class="text-red-300">lose your progress</strong></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i data-lucide="x-circle" class="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5"></i>
+                                    <span>Browser updates or crashes may <strong class="text-red-300">wipe your data</strong></span>
+                                </li>
+                            </ul>
+                            <div class="bg-green-950/50 border border-green-800 rounded-xl p-4 mt-4">
+                                <p class="font-bold text-green-400 mb-2 flex items-center gap-2">
+                                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                                    How to Protect Your Progress:
+                                </p>
+                                <ul class="space-y-2 ml-4 text-green-200">
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5"></i>
+                                        <span><strong>Save sessions frequently</strong> using the "Save Session" button (or press Ctrl+S)</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5"></i>
+                                        <span>Create <strong>multiple backups</strong> with different names (e.g., "Math_Backup1", "Math_Backup2")</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5"></i>
+                                        <span>Use the <strong>same browser</strong> consistently for your studies</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5"></i>
+                                        <span><strong>Don't clear browser data</strong> without backing up your sessions first</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-12">
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3 animate-fade-in stagger-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+                </div>
+                Quick Start Guide
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div class="glass-card p-6 rounded-2xl step-card animate-fade-in stagger-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mb-4">
+                        <span class="text-2xl font-black text-white">1</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-blue-400 mb-2">Upload Your Syllabus</h4>
+                    <p class="text-gray-300 text-sm mb-3">Upload your course syllabus (PDF, JPG, or PNG) so the AI knows exactly what topics to focus on.</p>
+                    <div class="flex items-start gap-2 text-xs text-gray-400">
+                        <i data-lucide="info" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+                        <span>Max 5MB. Clear images work best!</span>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl step-card animate-fade-in stagger-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4">
+                        <span class="text-2xl font-black text-white">2</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-purple-400 mb-2">Add Old Papers (Optional)</h4>
+                    <p class="text-gray-300 text-sm mb-3">Upload previous exam papers to help the AI understand question patterns and difficulty levels.</p>
+                    <div class="flex items-start gap-2 text-xs text-gray-400">
+                        <i data-lucide="sparkles" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+                        <span>Boosts AI accuracy by 30%!</span>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl step-card animate-fade-in stagger-5">
+                    <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center mb-4">
+                        <span class="text-2xl font-black text-white">3</span>
+                    </div>
+                    <h4 class="text-lg font-bold text-orange-400 mb-2">Start Learning!</h4>
+                    <p class="text-gray-300 text-sm mb-3">Choose Study Session for deep learning or Quiz Mode to test your knowledge with AI-generated questions.</p>
+                    <div class="flex items-start gap-2 text-xs text-gray-400">
+                        <i data-lucide="target" class="w-4 h-4 flex-shrink-0 mt-0.5"></i>
+                        <span>Track your progress as you go!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bug Report Section -->
+        <div class="mb-12 animate-fade-in stagger-7">
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                <div class="w-8 h-8 bg-gradient-to-br from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="bug" class="w-5 h-5 text-white"></i>
+                </div>
+                Found a Bug?
+            </h3>
+            
+            <div class="glass-card p-8 rounded-2xl bg-gradient-to-br from-red-950/30 to-orange-950/30 border-red-900/30">
+                <div class="flex flex-col md:flex-row items-start gap-6">
+                    <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 animate-pulse">
+                        <i data-lucide="mail" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-xl font-bold text-red-400 mb-3">Report Issues or Suggest Features</h4>
+                        <p class="text-gray-300 text-sm mb-4">Help me improve Diplohub! If you encounter any bugs, have feature suggestions, or just want to share feedback, I'd love to hear from you.</p>
+                        <a href="mailto:omjod315@gmail.com?subject=Diplohub Bug Report&body=Please describe the issue you encountered:%0D%0A%0D%0ABrowser: %0D%0ASteps to reproduce: %0D%0A%0D%0AExpected behavior: %0D%0AActual behavior: %0D%0A" 
+                           class="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold rounded-xl transition-all btn-hover shadow-lg shadow-red-500/30">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                            Send Bug Report
+                        </a>
+                        <p class="text-xs text-gray-400 mt-4 flex items-center gap-2">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                            <span>Please include details like browser type, steps to reproduce, and screenshots if possible.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-8 rounded-3xl text-center bg-gradient-to-br from-indigo-950/50 to-purple-950/50 border-indigo-900/30 animate-fade-in stagger-8">
+            <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 animate-float">
+                <i data-lucide="rocket" class="w-10 h-10 text-white"></i>
+            </div>
+            <h3 class="text-3xl font-black mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-400">Ready to Master Your Studies?</h3>
+            <p class="text-gray-300 mb-6 max-w-2xl mx-auto">Upload your syllabus now and let AI guide your learning journey. With personalized questions, instant feedback, and progress tracking, you'll achieve your academic goals faster than ever!
+                <span> API Provider Parth Sadriya Owner of Loki Ai </span>
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
+                <button onclick="goHome()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-lg rounded-xl transition-all btn-hover shadow-lg shadow-indigo-500/50 inline-flex items-center gap-3">
+                    <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                    Start Learning Now
+                </button>
+            </div>
+            <p class="text-xs text-yellow-400 flex items-center justify-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+                <span>Remember to save your sessions regularly!</span>
+            </p>
+        </div>
+    </main>
+
+    <footer class="w-full py-6 text-center glass-card mt-8">
+        <p class="text-sm text-gray-400 mb-2">© 2024 Diplohub | Made with 💙 by Jod Om</p>
+        <p class="text-xs text-gray-500">Your data is stored locally in your browser. Save frequently!</p>
+    </footer>
+
+    <script>
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+        
+        lucide.createIcons();
+    </script>
+</body>
+</html>

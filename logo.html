@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diplohub Favicon Generator</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(-45deg, #0a0a0f, #0f0f1a, #1a0f2e, #0f1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            font-family: system-ui, -apple-system, sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .glass-card {
+            background: rgba(21, 21, 32, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .preview-item {
+            text-align: center;
+        }
+
+        .preview-box {
+            background: #1a1a2e;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+        }
+
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .code-section {
+            background: #0f0f1a;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .code-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #6366f1;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background: #000;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #a855f7;
+        }
+
+        .instructions {
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #6366f1;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            color: #e5e7eb;
+        }
+
+        .icon-preview {
+            width: 128px;
+            height: 128px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .icon-preview::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(200%) rotate(45deg); }
+        }
+
+        .icon-preview svg {
+            width: 80px;
+            height: 80px;
+            fill: white;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <h1>🎓 Diplohub Favicon Generator</h1>
+            <p class="subtitle">Download your favicon in multiple sizes</p>
+
+            <div class="icon-preview">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 3L1 9L5 11.18V17.18L12 21L19 17.18V11.18L21 10.09V17H23V9L12 3Z"/>
+                    <path d="M12 14.5L5.5 11L12 7.5L18.5 11L12 14.5Z" opacity="0.8"/>
+                </svg>
+            </div>
+
+            <div class="preview-grid">
+                <div class="preview-item">
+                    <div class="preview-box">
+                        <canvas id="canvas16" width="16" height="16"></canvas>
+                    </div>
+                    <div class="label">16x16 (Browser Tab)</div>
+                    <button class="download-btn" onclick="downloadFavicon(16)">Download</button>
+                </div>
+
+                <div class="preview-item">
+                    <div class="preview-box">
+                        <canvas id="canvas32" width="32" height="32"></canvas>
+                    </div>
+                    <div class="label">32x32 (Taskbar)</div>
+                    <button class="download-btn" onclick="downloadFavicon(32)">Download</button>
+                </div>
+
+                <div class="preview-item">
+                    <div class="preview-box">
+                        <canvas id="canvas192" width="192" height="192"></canvas>
+                    </div>
+                    <div class="label">192x192 (Android)</div>
+                    <button class="download-btn" onclick="downloadFavicon(192)">Download</button>
+                </div>
+            </div>
+
+            <div class="code-section">
+                <div class="code-title">📋 Add this to your HTML &lt;head&gt; section:</div>
+                <pre>&lt;!-- Favicon Links --&gt;
+&lt;link rel="icon" type="image/x-icon" href="favicon.ico"&gt;
+&lt;link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png"&gt;
+&lt;link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"&gt;
+&lt;link rel="apple-touch-icon" sizes="192x192" href="favicon-192x192.png"&gt;</pre>
+            </div>
+
+            <div class="instructions">
+                <h3>🚀 How to Use:</h3>
+                <ol>
+                    <li><strong>Download all 3 favicon sizes</strong> by clicking the buttons above</li>
+                    <li><strong>Save them in your project folder</strong> (same folder as index.html)</li>
+                    <li><strong>Rename the files:</strong>
+                        <ul style="margin-top: 8px;">
+                            <li>16x16 → <code>favicon-16x16.png</code></li>
+                            <li>32x32 → <code>favicon-32x32.png</code></li>
+                            <li>192x192 → <code>favicon-192x192.png</code></li>
+                        </ul>
+                    </li>
+                    <li><strong>Copy the HTML code</strong> from above and paste it in the <code>&lt;head&gt;</code> section of your <strong>index.html, study.html, and quiz.html</strong></li>
+                    <li><strong>Refresh your browser</strong> - You'll see the Diplohub icon in the browser tab! 🎉</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function drawFavicon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, size, size);
+            
+            // Create gradient background
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#6366f1');
+            gradient.addColorStop(0.5, '#8b5cf6');
+            gradient.addColorStop(1, '#a855f7');
+            
+            // Draw rounded rectangle background
+            const radius = size * 0.2;
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, radius);
+            ctx.fill();
+            
+            // Draw graduation cap
+            ctx.fillStyle = 'white';
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = size * 0.04;
+            
+            const scale = size / 24;
+            const centerX = size / 2;
+            const centerY = size / 2;
+            
+            // Cap top (triangle)
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - 6 * scale);
+            ctx.lineTo(centerX - 8 * scale, centerY - 2 * scale);
+            ctx.lineTo(centerX + 8 * scale, centerY - 2 * scale);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Cap base (rectangle)
+            ctx.fillRect(centerX - 6 * scale, centerY - 2 * scale, 12 * scale, 1.5 * scale);
+            
+            // Tassel
+            ctx.beginPath();
+            ctx.moveTo(centerX + 6 * scale, centerY - 6 * scale);
+            ctx.lineTo(centerX + 6 * scale, centerY + 2 * scale);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(centerX + 6 * scale, centerY + 3 * scale, 1.5 * scale, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function downloadFavicon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `favicon-${size}x${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Draw all favicons on load
+        window.onload = () => {
+            drawFavicon(16);
+            drawFavicon(32);
+            drawFavicon(192);
+        };
+    </script>
+</body>
+</html>

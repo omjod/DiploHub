@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - Diplohub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0a0a0f',
+                        cardbg: '#151520'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="db-helper.js"></script>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        body {
+            background: linear-gradient(-45deg, #0a0a0f, #0f0f1a, #1a0f2e, #0f1a2e);
+            background-size: 400% 400%;
+            animation: gradientShift 20s ease infinite;
+            overflow: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .glass-card {
+            background: rgba(21, 21, 32, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .chat-container {
+            height: calc(100vh - 180px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        
+        .message {
+            animation: messageSlide 0.3s ease-out;
+        }
+        
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .user-message {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            margin-left: auto;
+            max-width: 75%;
+        }
+        
+        .ai-message {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            max-width: 85%;
+        }
+        
+        /* Enhanced message content */
+        .message-content {
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        /* Markdown styling */
+        .message-content h1,
+        .message-content h2,
+        .message-content h3 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .message-content h1 { font-size: 1.5rem; }
+        .message-content h2 { font-size: 1.3rem; }
+        .message-content h3 { font-size: 1.1rem; }
+        
+        .message-content strong {
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .message-content em {
+            font-style: italic;
+            color: #e5e7eb;
+        }
+        
+        .message-content code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #fbbf24;
+        }
+        
+        .message-content pre {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+        
+        .message-content pre code {
+            background: none;
+            padding: 0;
+            color: #a5f3fc;
+        }
+        
+        .message-content ul,
+        .message-content ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+        
+        .message-content li {
+            margin: 6px 0;
+        }
+        
+        .message-content blockquote {
+            border-left: 4px solid #6366f1;
+            padding-left: 16px;
+            margin: 12px 0;
+            font-style: italic;
+            color: #d1d5db;
+        }
+        
+        .message-content a {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+        
+        .message-content p {
+            margin: 8px 0;
+        }
+        
+        .message-content hr {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 16px 0;
+        }
+        
+        /* Avatar sizing */
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+        
+        .message-avatar i {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6366f1;
+            animation: typingBounce 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .limit-warning {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+            border-color: #6366f1;
+        }
+        
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-shine:hover::before {
+            left: 100%;
+        }
+        
+        .message-time {
+            font-size: 0.65rem;
+            opacity: 0.6;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 15, 26, 0.5); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { 
+            background: linear-gradient(180deg, #6366f1, #a855f7); 
+            border-radius: 10px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4f46e5, #9333ea); }
+    </style>
+</head>
+<body class="text-gray-100">
+
+    <div class="h-screen flex flex-col p-4">
+        
+        <!-- Header -->
+        <header class="glass-card rounded-2xl p-4 mb-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <button onclick="goBack()" class="px-4 py-2 glass-card hover:bg-gray-700/50 rounded-xl transition-all flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span class="font-medium">Back</span>
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center">
+                    <i data-lucide="bot" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">AI Assistant</h1>
+                    <p class="text-xs text-gray-400">Ask me anything!</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <div id="message-counter" class="px-4 py-2 glass-card rounded-xl">
+                    <span class="text-sm font-medium text-gray-300">Messages: <span id="count">0</span>/15</span>
+                </div>
+                <button onclick="downloadChat()" class="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 rounded-xl transition-all btn-shine flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="font-medium">Download</span>
+                </button>
+                <button onclick="clearChat()" class="px-4 py-2 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 rounded-xl transition-all btn-shine flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span class="font-medium">Clear</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat Container -->
+        <div class="glass-card rounded-2xl flex-1 flex flex-col overflow-hidden">
+            
+            <!-- Messages Area -->
+            <div id="chat-messages" class="chat-container flex-1 p-6 space-y-4">
+                <!-- Welcome Message -->
+                <div class="ai-message message p-5 rounded-2xl">
+                    <div class="flex items-start gap-4">
+                        <div class="message-avatar bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="bot" class="text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="message-content text-gray-200">👋 Hello! I'm your AI study assistant. I'll help you with doubts related to your uploaded syllabus. Ask me anything about your topics!</p>
+                            <p id="syllabus-status" class="text-sm text-gray-400 mt-2">📚 Checking syllabus...</p>
+                            <p class="message-time text-gray-500 mt-2" id="welcome-time"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Limit Warning -->
+            <div id="limit-warning" class="hidden px-6 py-3 bg-gradient-to-r from-orange-600/20 to-red-600/20 border-t border-orange-500/30">
+                <div class="flex items-center gap-3 limit-warning">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-orange-400"></i>
+                    <p class="text-sm text-orange-300">
+                        <strong>Message limit reached!</strong> You've sent 15 messages. Please clear the chat to continue or download your conversation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 border-t border-gray-700/50">
+                <div class="flex gap-3">
+                    <div class="flex-1 relative">
+                        <textarea 
+                            id="user-input" 
+                            rows="1"
+                            placeholder="Type your question here..."
+                            class="w-full px-4 py-3 bg-gray-900/60 text-gray-200 rounded-xl border-2 border-gray-700/50 focus:outline-none resize-none input-glow transition-all placeholder-gray-500"
+                            onkeydown="handleKeyPress(event)"
+                        ></textarea>
+                    </div>
+                    <button 
+                        id="send-btn"
+                        onclick="sendMessage()" 
+                        class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 rounded-xl transition-all btn-shine flex items-center gap-2 font-medium"
+                    >
+                        <span>Send</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Configure marked.js for markdown rendering
+        if (typeof marked !== 'undefined') {
+            marked.setOptions({
+                breaks: true, // Convert \n to <br>
+                gfm: true,    // GitHub Flavored Markdown
+                headerIds: false,
+                mangle: false
+            });
+        }
+
+        // Chat state
+        let messageCount = 0;
+        const MAX_MESSAGES = 15;
+        let chatHistory = [];
+
+        // Set welcome message time
+        document.getElementById('welcome-time').textContent = getFormattedTime();
+
+        // Initialize
+        async function init() {
+            const savedHistory = localStorage.getItem('diplohub_chat_history');
+            const savedCount = localStorage.getItem('diplohub_message_count');
+            
+            if (savedHistory) {
+                chatHistory = JSON.parse(savedHistory);
+                messageCount = parseInt(savedCount) || 0;
+                updateCounter();
+                restoreChat();
+            }
+            
+            // Check syllabus status
+            await checkSyllabusStatus();
+        }
+        
+        // Check if syllabus is uploaded
+        async function checkSyllabusStatus() {
+            const statusEl = document.getElementById('syllabus-status');
+            const syllabusData = await diplohubDB.getSyllabus();
+            
+            if (syllabusData && syllabusData.text) {
+                const topicsCount = syllabusData.topics ? syllabusData.topics.length : 0;
+                statusEl.innerHTML = `✅ Syllabus loaded! ${topicsCount} topics available.`;
+                statusEl.className = 'text-sm text-green-400 mt-2';
+            } else {
+                statusEl.innerHTML = `⚠️ No syllabus uploaded. Please upload your syllabus on the dashboard for better assistance.`;
+                statusEl.className = 'text-sm text-orange-400 mt-2';
+            }
+        }
+
+        // Restore chat from localStorage
+        function restoreChat() {
+            const chatContainer = document.getElementById('chat-messages');
+            chatHistory.forEach(msg => {
+                if (msg.type !== 'welcome') {
+                    addMessageToUI(msg.content, msg.type, msg.time);
+                }
+            });
+            checkMessageLimit();
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Get formatted time (Date and Month only)
+        function getFormattedTime() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = now.toLocaleString('en-US', { month: 'short' });
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            return `${day} ${month}, ${hours}:${minutes}`;
+        }
+
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+
+            if (!message) return;
+            if (messageCount >= MAX_MESSAGES) {
+                showLimitWarning();
+                return;
+            }
+
+            // Add user message
+            const userTime = getFormattedTime();
+            addMessageToUI(message, 'user', userTime);
+            chatHistory.push({ type: 'user', content: message, time: userTime });
+            input.value = '';
+            
+            // Auto-resize textarea
+            input.style.height = 'auto';
+
+            // Increment counter
+            messageCount++;
+            updateCounter();
+            saveToLocalStorage();
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Call real AI API
+            try {
+                const aiResponse = await getAIResponse(message);
+                removeTypingIndicator();
+                const aiTime = getFormattedTime();
+                addMessageToUI(aiResponse, 'ai', aiTime);
+                chatHistory.push({ type: 'ai', content: aiResponse, time: aiTime });
+                saveToLocalStorage();
+                checkMessageLimit();
+            } catch (error) {
+                removeTypingIndicator();
+                const errorMsg = "Sorry, I'm having trouble connecting right now. Please try again!";
+                const aiTime = getFormattedTime();
+                addMessageToUI(errorMsg, 'ai', aiTime);
+                chatHistory.push({ type: 'ai', content: errorMsg, time: aiTime });
+                saveToLocalStorage();
+                checkMessageLimit();
+            }
+        }
+
+        // Add message to UI
+        function addMessageToUI(content, type, time) {
+            const chatContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message p-5 rounded-2xl`;
+
+            // Parse markdown for AI messages
+            let displayContent = content;
+            if (type === 'ai') {
+                displayContent = marked.parse(content);
+            } else {
+                // For user messages, escape HTML but preserve line breaks
+                displayContent = content.replace(/&/g, '&amp;')
+                                       .replace(/</g, '&lt;')
+                                       .replace(/>/g, '&gt;')
+                                       .replace(/\n/g, '<br>');
+            }
+
+            if (type === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <div class="message-avatar bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="bot" class="text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="message-content text-gray-200">${displayContent}</div>
+                            <p class="message-time text-gray-500 mt-3">${time}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start gap-4 justify-end">
+                        <div class="flex-1 text-right">
+                            <div class="message-content text-white">${displayContent}</div>
+                            <p class="message-time text-indigo-200 mt-3">${time}</p>
+                        </div>
+                        <div class="message-avatar bg-gradient-to-br from-pink-600 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="user" class="text-white"></i>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatContainer.appendChild(messageDiv);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const chatContainer = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'ai-message message p-5 rounded-2xl';
+            typingDiv.innerHTML = `
+                <div class="flex items-start gap-4">
+                    <div class="message-avatar bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
+                        <i data-lucide="bot" class="text-white"></i>
+                    </div>
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(typingDiv);
+            lucide.createIcons();
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingDiv = document.getElementById('typing-indicator');
+            if (typingDiv) typingDiv.remove();
+        }
+
+        // Get AI response from API
+        async function getAIResponse(userMessage) {
+            const url = "https://parthsadaria-lokiai.hf.space/chat/completions";
+            
+            // Get syllabus data from storage
+            const syllabusData = await diplohubDB.getSyllabus();
+            let syllabusContext = "";
+            
+            if (syllabusData && syllabusData.text) {
+                syllabusContext = `\n\nIMPORTANT: You must ONLY answer questions related to the following syllabus topics. If the user asks anything outside this syllabus, politely tell them you can only help with their syllabus topics.\n\nSYLLABUS:\n${syllabusData.text.substring(0, 3000)}\n\nOnly provide answers related to the above syllabus content.`;
+            } else {
+                syllabusContext = "\n\nNote: No syllabus uploaded yet. Please upload your syllabus on the dashboard to get more focused help.";
+            }
+            
+            const requestBody = {
+                model: "google/gemini-3-flash-preview",
+                messages: [
+                    {
+                        role: "system",
+                        content: `You are a helpful AI study assistant for Diplohub. Help students with their doubts, explain concepts clearly, and provide educational support. Keep responses concise and easy to understand.${syllabusContext}`
+                    },
+                    {
+                        role: "user",
+                        content: userMessage
+                    }
+                ],
+                max_tokens: 500,
+                temperature: 0.7
+            };
+
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Authorization": "sigma",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // Extract the AI's response from the API response
+            if (data.choices && data.choices.length > 0) {
+                return data.choices[0].message.content;
+            } else {
+                throw new Error("Invalid API response format");
+            }
+        }
+
+        // Update counter
+        function updateCounter() {
+            document.getElementById('count').textContent = messageCount;
+            
+            if (messageCount >= MAX_MESSAGES - 3) {
+                document.getElementById('message-counter').classList.add('border-2', 'border-orange-500');
+            }
+        }
+
+        // Check message limit
+        function checkMessageLimit() {
+            if (messageCount >= MAX_MESSAGES) {
+                showLimitWarning();
+                document.getElementById('send-btn').disabled = true;
+                document.getElementById('send-btn').classList.add('opacity-50', 'cursor-not-allowed');
+                document.getElementById('user-input').disabled = true;
+            }
+        }
+
+        // Show limit warning
+        function showLimitWarning() {
+            document.getElementById('limit-warning').classList.remove('hidden');
+        }
+
+        // Clear chat
+        async function clearChat() {
+            if (confirm('Are you sure you want to clear the entire chat? This cannot be undone.')) {
+                messageCount = 0;
+                chatHistory = [];
+                
+                const chatContainer = document.getElementById('chat-messages');
+                chatContainer.innerHTML = `
+                    <div class="ai-message message p-5 rounded-2xl">
+                        <div class="flex items-start gap-4">
+                            <div class="message-avatar bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
+                                <i data-lucide="bot" class="text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="message-content text-gray-200">👋 Hello! I'm your AI study assistant. I'll help you with doubts related to your uploaded syllabus. Ask me anything about your topics!</p>
+                                <p id="syllabus-status" class="text-sm text-gray-400 mt-2">📚 Checking syllabus...</p>
+                                <p class="message-time text-gray-500 mt-2">${getFormattedTime()}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                lucide.createIcons();
+                await checkSyllabusStatus();
+                updateCounter();
+                document.getElementById('limit-warning').classList.add('hidden');
+                document.getElementById('send-btn').disabled = false;
+                document.getElementById('send-btn').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('user-input').disabled = false;
+                document.getElementById('message-counter').classList.remove('border-2', 'border-orange-500');
+                
+                localStorage.removeItem('diplohub_chat_history');
+                localStorage.removeItem('diplohub_message_count');
+            }
+        }
+
+        // Download chat
+        function downloadChat() {
+            if (chatHistory.length === 0) {
+                alert('No chat history to download!');
+                return;
+            }
+
+            let chatText = `DIPLOHUB - AI ASSISTANT CHAT\n`;
+            chatText += `═══════════════════════════════════════\n\n`;
+            chatText += `Download Date: ${getFormattedTime()}\n`;
+            chatText += `Total Messages: ${messageCount}\n\n`;
+            chatText += `═══════════════════════════════════════\n\n`;
+
+            chatHistory.forEach((msg, index) => {
+                if (msg.type === 'user') {
+                    chatText += `👤 YOU [${msg.time}]\n`;
+                    chatText += `${msg.content}\n\n`;
+                } else if (msg.type === 'ai') {
+                    chatText += `🤖 AI ASSISTANT [${msg.time}]\n`;
+                    chatText += `${msg.content}\n\n`;
+                }
+                chatText += `───────────────────────────────────────\n\n`;
+            });
+
+            chatText += `═══════════════════════════════════════\n`;
+            chatText += `End of Chat - Diplohub © 2026\n`;
+
+            // Create blob and download
+            const blob = new Blob([chatText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cheatsheet.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            // Show success message
+            showNotification('Chat downloaded successfully! Check your Downloads folder.');
+        }
+
+        // Save to localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('diplohub_chat_history', JSON.stringify(chatHistory));
+            localStorage.setItem('diplohub_message_count', messageCount.toString());
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg z-50 flex items-center gap-3';
+            notification.innerHTML = `
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                notification.style.animation = 'messageSlide 0.3s ease-out reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Go back
+        function goBack() {
+            window.history.back();
+        }
+
+        // Auto-resize textarea
+        document.getElementById('user-input').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
